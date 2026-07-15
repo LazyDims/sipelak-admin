@@ -80,6 +80,16 @@ export async function GET(
     return NextResponse.json(secureAdmins, { headers: corsHeaders() });
   }
 
+  // 9. GET STATISTIK
+  if (route === 'statistik') {
+    return NextResponse.json(db.statistik, { headers: corsHeaders() });
+  }
+
+  // 10. GET ALUR
+  if (route === 'alur') {
+    return NextResponse.json(db.alur, { headers: corsHeaders() });
+  }
+
   return NextResponse.json({ error: 'Not Found' }, { status: 404, headers: corsHeaders() });
 }
 
@@ -153,7 +163,7 @@ export async function POST(
 
   // 4. CREATE PENGAJUAN (SUBMISSION)
   if (route === 'pengajuan') {
-    const { nik, nama, phone, email, alamat, rt, rw, service_type, service_title, user_id, document_name } = body;
+    const { nik, nama, phone, email, alamat, rt, rw, service_type, service_title, user_id, document_name, document_url } = body;
     const code = `SPLK-${Math.floor(10000 + Math.random() * 90000)}`;
     
     const newDoc: PengajuanDocument = {
@@ -172,7 +182,8 @@ export async function POST(
       status: 'Verifikasi Berkas',
       status_detail: 'Berkas pengajuan Anda telah diterima dan sedang diperiksa oleh petugas verifikator kecamatan.',
       created_at: new Date().toISOString(),
-      document_name: document_name || 'berkas_persyaratan.pdf'
+      document_name: document_name || 'berkas_persyaratan.pdf',
+      document_url: document_url || ''
     };
 
     db.pengajuan.push(newDoc);
@@ -394,6 +405,48 @@ export async function PUT(
     saveDb(db);
     const { password: _, ...secureAdmin } = db.admins[index];
     return NextResponse.json(secureAdmin, { headers: corsHeaders() });
+  }
+
+  // 7. UPDATE STATISTIK
+  if (slug[0] === 'statistik' && slug[1]) {
+    const id = parseInt(slug[1]);
+    const index = db.statistik.findIndex(s => s.id === id);
+    if (index === -1) {
+      return NextResponse.json({ error: 'Statistik tidak ditemukan.' }, { status: 404, headers: corsHeaders() });
+    }
+
+    const { value, label, description, color_class } = body;
+    db.statistik[index] = {
+      ...db.statistik[index],
+      value: value !== undefined ? value : db.statistik[index].value,
+      label: label !== undefined ? label : db.statistik[index].label,
+      description: description !== undefined ? description : db.statistik[index].description,
+      color_class: color_class !== undefined ? color_class : db.statistik[index].color_class
+    };
+
+    saveDb(db);
+    return NextResponse.json(db.statistik[index], { headers: corsHeaders() });
+  }
+
+  // 8. UPDATE ALUR
+  if (slug[0] === 'alur' && slug[1]) {
+    const id = parseInt(slug[1]);
+    const index = db.alur.findIndex(a => a.id === id);
+    if (index === -1) {
+      return NextResponse.json({ error: 'Alur tidak ditemukan.' }, { status: 404, headers: corsHeaders() });
+    }
+
+    const { step_number, title, description, icon_name } = body;
+    db.alur[index] = {
+      ...db.alur[index],
+      step_number: step_number !== undefined ? step_number : db.alur[index].step_number,
+      title: title !== undefined ? title : db.alur[index].title,
+      description: description !== undefined ? description : db.alur[index].description,
+      icon_name: icon_name !== undefined ? icon_name : db.alur[index].icon_name
+    };
+
+    saveDb(db);
+    return NextResponse.json(db.alur[index], { headers: corsHeaders() });
   }
 
   return NextResponse.json({ error: 'Not Found' }, { status: 404, headers: corsHeaders() });

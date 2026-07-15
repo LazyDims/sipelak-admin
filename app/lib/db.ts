@@ -64,6 +64,22 @@ export interface ContactInfo {
   camat_nip: string;
 }
 
+export interface StatistikItem {
+  id: number;
+  value: string;
+  label: string;
+  description: string;
+  color_class: string;
+}
+
+export interface AlurItem {
+  id: number;
+  step_number: string;
+  title: string;
+  description: string;
+  icon_name: string;
+}
+
 export interface AdminAccount {
   id: string;
   email: string;
@@ -82,6 +98,8 @@ export interface DatabaseSchema {
   news: NewsItem[];
   contact: ContactInfo;
   admins: AdminAccount[];
+  statistik: StatistikItem[];
+  alur: AlurItem[];
 }
 
 const DEFAULT_DB: DatabaseSchema = {
@@ -319,6 +337,66 @@ const DEFAULT_DB: DatabaseSchema = {
       password: 'admin123',
       created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
     }
+  ],
+  statistik: [
+    {
+      id: 1,
+      value: '14,825',
+      label: 'Total Pengajuan',
+      description: 'Dokumen masuk terhitung sejak awal tahun',
+      color_class: 'blue'
+    },
+    {
+      id: 2,
+      value: '14,562',
+      label: 'Selesai Diproses',
+      description: 'Dokumen berhasil diterbitkan & diserahkan',
+      color_class: 'green'
+    },
+    {
+      id: 3,
+      value: '24 Jam',
+      label: 'Rata-rata Waktu Proses',
+      description: 'Lebih cepat dibanding pengurusan konvensional',
+      color_class: 'yellow'
+    },
+    {
+      id: 4,
+      value: '98.6%',
+      label: 'Kepuasan Warga (IKM)',
+      description: 'Berdasarkan survei kepuasan pelayanan online',
+      color_class: 'teal'
+    }
+  ],
+  alur: [
+    {
+      id: 1,
+      step_number: '01',
+      title: 'Pilih Layanan',
+      description: 'Tentukan jenis administrasi yang Anda butuhkan, baca persyaratannya, lalu klik tombol Ajukan Sekarang.',
+      icon_name: 'Search'
+    },
+    {
+      id: 2,
+      step_number: '02',
+      title: 'Isi Data & Unggah',
+      description: 'Lengkapi formulir online dengan data diri Anda yang valid, dan unggah foto/scan dokumen persyaratan yang diminta.',
+      icon_name: 'Edit3'
+    },
+    {
+      id: 3,
+      step_number: '03',
+      title: 'Verifikasi Petugas',
+      description: 'Petugas kecamatan akan memverifikasi berkas Anda secara online. Jika ada kekurangan, Anda akan langsung dihubungi.',
+      icon_name: 'ShieldAlert'
+    },
+    {
+      id: 4,
+      step_number: '04',
+      title: 'Selesai & Ambil',
+      description: 'Setelah dokumen selesai diproses, Anda akan menerima notifikasi untuk mengunduh dokumen atau mengambilnya di kantor.',
+      icon_name: 'CheckCircle2'
+    }
   ]
 };
 
@@ -330,7 +408,23 @@ export function getDb(): DatabaseSchema {
       return DEFAULT_DB;
     }
     const raw = fs.readFileSync(DB_PATH, 'utf-8');
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    
+    // Self-healing: if new fields are missing, populate them with defaults
+    let modified = false;
+    if (!parsed.statistik) {
+      parsed.statistik = DEFAULT_DB.statistik;
+      modified = true;
+    }
+    if (!parsed.alur) {
+      parsed.alur = DEFAULT_DB.alur;
+      modified = true;
+    }
+    if (modified) {
+      saveDb(parsed);
+    }
+    
+    return parsed;
   } catch (err) {
     console.error("Error reading database file, returning default schema:", err);
     return DEFAULT_DB;

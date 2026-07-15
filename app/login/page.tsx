@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, User, Landmark, AlertCircle } from 'lucide-react';
 
+import { adminApiService } from '../lib/supabaseService';
+
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -25,20 +27,14 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const res = await fetch('/api/mock/auth/admin-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
+      const { admin, error: loginError } = await adminApiService.login(email, password);
 
-      const data = await res.json();
-
-      if (res.ok) {
+      if (!loginError && admin) {
         // Save admin user context in localStorage
-        localStorage.setItem('sipelak_admin_user', JSON.stringify(data.admin));
+        localStorage.setItem('sipelak_admin_user', JSON.stringify(admin));
         router.replace('/dashboard');
       } else {
-        setError(data.error || 'Terjadi kesalahan sistem.');
+        setError(loginError?.message || 'Email/Username atau password salah.');
       }
     } catch (err) {
       setError('Gagal menghubungkan ke server. Pastikan API backend aktif.');
