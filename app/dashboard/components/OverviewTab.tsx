@@ -180,7 +180,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <span>{news.length} Berita</span>
               </div>
             </div>
-            <Award size={36} className="text-blue-500/25" />
+            <img src="/logo_smg.png" alt="SIPELAK Logo" className="h-8 w-8 object-contain" />
           </div>
         </div>
       </div>
