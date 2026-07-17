@@ -13,6 +13,7 @@ Selamat datang di dokumentasi teknis resmi untuk **SIPELAK Admin** (Sistem Infor
 5. [Referensi API Mock (API Endpoints)](#5-referensi-api-mock-api-endpoints)
 6. [Sistem Autentikasi Hybrid](#6-sistem-autentikasi-hybrid)
 7. [Panduan Instalasi & Konfigurasi](#7-panduan-instalasi--konfigurasi)
+8. [Penjelasan Komponen Dashboard (Dashboard Components)](#8-penjelasan-komponen-dashboard-dashboard-components)
 
 ---
 
@@ -256,3 +257,37 @@ Jika Anda ingin memindahkan basis data ke Supabase:
 3. Buka **SQL Editor** pada panel kiri dasbor Supabase proyek Anda, buat query baru, tempel kode SQL tersebut, lalu jalankan (**Run**).
 4. Ambil URL dan API Key proyek Supabase Anda dari menu **Project Settings -> API** lalu tempel ke file `.env` proyek SIPELAK Anda.
 5. Jalankan aplikasi, sistem otomatis mendeteksi koneksi dan bertransisi dari local mock database ke database cloud Supabase PostgreSQL secara instan.
+
+---
+
+## 8. Penjelasan Komponen Dashboard (Dashboard Components)
+
+Seluruh komponen pendukung antarmuka dan interaksi dashboard terletak pada folder `app/dashboard/components/`. Berikut adalah daftar komponen beserta fungsinya:
+
+### A. Komponen Layout & Navigasi Utama
+- **[Sidebar.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/Sidebar.tsx)**: Panel menu navigasi kiri. Menampilkan logo Semarang (`logo_smg.png`), daftar menu navigasi antar tab, informasi petugas yang sedang masuk, jumlah pengajuan berkas baru (*pending count*), serta tombol Logout.
+- **[Topbar.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/Topbar.tsx)**: Bilah navigasi atas (header) yang dinamis menampilkan nama halaman tab aktif, avatar profil, serta tombol pemicu (*hamburger menu*) untuk membuka/menutup sidebar pada tampilan mobile.
+- **[MainContent.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/MainContent.tsx)**: Kontainer utama yang mendeteksi tab menu yang sedang aktif (`activeTab`) dan secara dinamis merender komponen isi tab yang sesuai.
+
+### B. Komponen Konten Tab Halaman (Content Tabs)
+- **[OverviewTab.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/OverviewTab.tsx)**: Halaman ringkasan statistik (dashboard utama) yang menampilkan total berkas masuk, diproses, disetujui, dan ditolak, grafik tren pengajuan bulanan/harian, serta riwayat pengajuan dokumen terbaru.
+- **[PengajuanTab.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/PengajuanTab.tsx)**: Panel manajemen berkas pemohon. Menyediakan filter status, pencarian data, serta tabel daftar pengajuan berkas warga beserta tombol aksi untuk melihat detail berkas.
+- **[ServicesTab.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/ServicesTab.tsx)**: Panel manajemen direktori pelayanan publik kecamatan. Admin dapat menambah, mengedit, atau menghapus daftar syarat berkas pelayanan.
+- **[NewsTab.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/NewsTab.tsx)**: Panel untuk manajemen berita dan pengumuman kecamatan yang dipublikasikan bagi portal warga.
+- **[FaqsTab.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/FaqsTab.tsx)**: Panel untuk menambah, menyunting, atau menghapus FAQ (*Frequently Asked Questions*) yang sering diajukan warga.
+- **[ContactTab.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/ContactTab.tsx)**: Panel untuk mengelola data profil, jam operasional, alamat instansi, nama Camat/NIP, kontak resmi, serta manajemen alur kerja visual pelayanan.
+- **[AdminsTab.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/AdminsTab.tsx)**: Panel manajemen akun administrator (hanya dapat dikelola penuh oleh Super Admin).
+
+### C. Komponen Dialog Pop-up (Modals)
+- **[Modals.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/Modals.tsx)**: Komponen penggabung yang bertugas mengontrol serta merender seluruh komponen modal individual secara kondisional berdasarkan state dari hook dashboard.
+- **[DocDetailModal.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/DocDetailModal.tsx)**: Modal detail permohonan surat warga. Digunakan untuk memeriksa keaslian formulir data diri, daftar berkas syarat (dengan tombol preview), serta form persetujuan/penolakan berkas oleh petugas.
+- **[DocPreviewModal.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/DocPreviewModal.tsx)**: Modal penampil berkas unggahan (gambar / PDF) secara instan tanpa perlu men-download berkas.
+- **[ServiceModal.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/ServiceModal.tsx)**: Modal dialog formulir input/edit jenis pelayanan kecamatan beserta dokumen persyaratan.
+- **[NewsModal.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/NewsModal.tsx)**: Modal dialog formulir input/edit artikel berita dan unggah cover gambar berita.
+- **[FaqModal.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/FaqModal.tsx)**: Modal dialog formulir input/edit pertanyaan dan jawaban FAQ.
+- **[AdminModal.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/AdminModal.tsx)**: Modal dialog pendaftaran akun admin baru atau edit detail akun admin.
+
+### D. Utilitas Pendukung (Helpers)
+- **[utils.tsx](file:///home/dimasarjuna/Documents/sipelak/admin/app/dashboard/components/utils.tsx)**: Menyimpan fungsi pembantu bersama, yaitu:
+  - `getStatusBadge(status)`: Mengembalikan badge HTML ter-styling warna Tailwind sesuai status dokumen ("Verifikasi Berkas" = kuning, "Siap Diambil" = hijau, dsb.).
+  - `formatDate(isoString)`: Mengubah string timestamp ISO menjadi penulisan tanggal berformat lokal Indonesia disertai zona waktu Barat (`WIB`).
