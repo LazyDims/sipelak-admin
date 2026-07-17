@@ -8,7 +8,6 @@ import {
   Contact, 
   ShieldAlert, 
   LogOut,
-  Award,
   X
 } from 'lucide-react';
 import type { AdminAccount } from '../../lib/db';
@@ -41,8 +40,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Brand / Logo Header */}
       <div className="flex h-16 items-center justify-between px-6 border-b border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-md shadow-blue-500/20">
-            <Award size={20} />
+          <div className="flex h-9 w-9 items-center justify-center">
+            <img src="/logo_smg.png" alt="SIPELAK Logo" className="h-8 w-8 object-contain" />
           </div>
           <div>
             <h2 className="text-sm font-bold text-white tracking-wider">SIPELAK</h2>
