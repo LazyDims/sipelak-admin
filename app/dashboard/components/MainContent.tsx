@@ -75,6 +75,9 @@ export const MainContent: React.FC<MainContentProps> = ({
 }) => {
   if (!adminUser) return null;
 
+  const isServiceOrContentEditor = adminUser.role === 'Super Admin' || adminUser.role === 'Petugas Pelayanan';
+  const readOnly = !isServiceOrContentEditor;
+
   switch (activeTab) {
     case 'dashboard':
       return (
@@ -90,18 +93,19 @@ export const MainContent: React.FC<MainContentProps> = ({
         />
       );
     case 'pengajuan':
-      return (
+      return adminUser.role !== 'Petugas Pelayanan' ? (
         <PengajuanTab
           pengajuan={pengajuan}
           handleOpenDocModal={handleOpenDocModal}
         />
-      );
+      ) : null;
     case 'services':
       return (
         <ServicesTab
           services={services}
           handleOpenServiceModal={handleOpenServiceModal}
           handleDeleteService={handleDeleteService}
+          readOnly={readOnly}
         />
       );
     case 'news':
@@ -110,6 +114,7 @@ export const MainContent: React.FC<MainContentProps> = ({
           news={news}
           handleOpenNewsModal={handleOpenNewsModal}
           handleDeleteNews={handleDeleteNews}
+          readOnly={readOnly}
         />
       );
     case 'faqs':
@@ -118,6 +123,7 @@ export const MainContent: React.FC<MainContentProps> = ({
           faqs={faqs}
           handleOpenFaqModal={handleOpenFaqModal}
           handleDeleteFaq={handleDeleteFaq}
+          readOnly={readOnly}
         />
       );
     case 'contact':
@@ -132,6 +138,7 @@ export const MainContent: React.FC<MainContentProps> = ({
           handleSaveContact={handleSaveContact}
           handleUpdateStat={handleUpdateStat}
           handleUpdateAlur={handleUpdateAlur}
+          readOnly={readOnly}
         />
       ) : null;
     case 'admins':

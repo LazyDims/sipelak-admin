@@ -6,12 +6,14 @@ interface FaqsTabProps {
   faqs: FaqItem[];
   handleOpenFaqModal: (faq?: FaqItem) => void;
   handleDeleteFaq: (id: string) => void;
+  readOnly?: boolean;
 }
 
 export const FaqsTab: React.FC<FaqsTabProps> = ({
   faqs,
   handleOpenFaqModal,
   handleDeleteFaq,
+  readOnly = false,
 }) => {
   return (
     <div className="space-y-6 animate-fade-in">
@@ -23,13 +25,15 @@ export const FaqsTab: React.FC<FaqsTabProps> = ({
             Kelola daftar tanya jawab yang tampil pada portal layanan masyarakat.
           </p>
         </div>
-        <button
-          onClick={() => handleOpenFaqModal()}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition"
-        >
-          <Plus size={16} />
-          Tambah FAQ
-        </button>
+        {!readOnly && (
+          <button
+            onClick={() => handleOpenFaqModal()}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition"
+          >
+            <Plus size={16} />
+            Tambah FAQ
+          </button>
+        )}
       </div>
 
       {/* FAQ List cards */}
@@ -54,21 +58,23 @@ export const FaqsTab: React.FC<FaqsTabProps> = ({
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 self-end md:self-start">
-                <button
-                  onClick={() => handleOpenFaqModal(f)}
-                  className="inline-flex h-8.5 px-3 items-center gap-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-700 transition"
-                >
-                  <Edit3 size={13} />
-                  Ubah
-                </button>
-                <button
-                  onClick={() => handleDeleteFaq(f.id)}
-                  className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600 transition"
-                >
-                  <Trash2 size={13} />
-                </button>
-              </div>
+              {!readOnly && (
+                <div className="flex items-center gap-2 shrink-0 self-end md:self-start">
+                  <button
+                    onClick={() => handleOpenFaqModal(f)}
+                    className="inline-flex h-8.5 px-3 items-center gap-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-700 transition"
+                  >
+                    <Edit3 size={13} />
+                    Ubah
+                  </button>
+                  <button
+                    onClick={() => handleDeleteFaq(f.id)}
+                    className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg border border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600 transition"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              )}
             </div>
           ))
         )}

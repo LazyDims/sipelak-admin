@@ -1,10 +1,10 @@
 import React from 'react';
 import { FileText, Eye, MapPin, UserCheck, Phone, Mail, Award } from 'lucide-react';
-import type { PengajuanDocument, ServiceItem, FaqItem, NewsItem, ContactInfo } from '../../lib/db';
+import type { PengajuanDocument, ServiceItem, FaqItem, NewsItem, ContactInfo, AdminAccount } from '../../lib/db';
 import { getStatusBadge } from './utils';
 
 interface OverviewTabProps {
-  adminUser: { nama: string };
+  adminUser: AdminAccount;
   pengajuan: PengajuanDocument[];
   contact: ContactInfo | null;
   services: ServiceItem[];
@@ -82,54 +82,105 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
       {/* Secondary widgets */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Recent Submissions */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden lg:col-span-2">
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="font-bold text-slate-900">Pengajuan Terbaru</h3>
-            <button
-              onClick={() => setActiveTab('pengajuan')}
-              className="text-xs font-bold text-blue-600 hover:text-blue-700"
-            >
-              Lihat Semua &rarr;
-            </button>
-          </div>
-          <div className="divide-y divide-slate-100 overflow-x-auto">
-            {pengajuan.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-sm">Belum ada pengajuan masuk.</div>
-            ) : (
-              pengajuan.slice(0, 5).map((doc) => (
-                <div
-                  key={doc.id}
-                  className="p-4 px-6 flex items-center justify-between hover:bg-slate-50 transition duration-150"
-                >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                      <FileText size={18} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-sm text-slate-800 truncate">{doc.nama}</h4>
-                        <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded shrink-0">
-                          {doc.code}
-                        </span>
+        {/* Recent Submissions / Quick Links based on role */}
+        {adminUser.role !== 'Petugas Pelayanan' ? (
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden lg:col-span-2">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 className="font-bold text-slate-900">Pengajuan Terbaru</h3>
+              <button
+                onClick={() => setActiveTab('pengajuan')}
+                className="text-xs font-bold text-blue-600 hover:text-blue-700"
+              >
+                Lihat Semua &rarr;
+              </button>
+            </div>
+            <div className="divide-y divide-slate-100 overflow-x-auto">
+              {pengajuan.length === 0 ? (
+                <div className="p-8 text-center text-slate-400 text-sm">Belum ada pengajuan masuk.</div>
+              ) : (
+                pengajuan.slice(0, 5).map((doc) => (
+                  <div
+                    key={doc.id}
+                    className="p-4 px-6 flex items-center justify-between hover:bg-slate-50 transition duration-150"
+                  >
+                    <div className="flex items-center gap-4 min-w-0">
+                      <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                        <FileText size={18} />
                       </div>
-                      <p className="text-xs text-slate-400 mt-0.5 truncate">{doc.service_title}</p>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-bold text-sm text-slate-800 truncate">{doc.nama}</h4>
+                          <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded shrink-0">
+                            {doc.code}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-0.5 truncate">{doc.service_title}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      {getStatusBadge(doc.status)}
+                      <button
+                        onClick={() => handleOpenDocModal(doc)}
+                        className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition duration-150"
+                      >
+                        <Eye size={16} />
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    {getStatusBadge(doc.status)}
-                    <button
-                      onClick={() => handleOpenDocModal(doc)}
-                      className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition duration-150"
-                    >
-                      <Eye size={16} />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
+                ))
+              )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 lg:col-span-2 space-y-6 text-left">
+            <div>
+              <h3 className="font-bold text-slate-900 border-b border-slate-100 pb-3">Kelola Informasi Publik</h3>
+              <p className="text-sm text-slate-500 mt-2">
+                Sebagai Petugas Pelayanan, Anda memiliki wewenang penuh untuk mempublikasikan dan memperbarui informasi pelayanan kecamatan untuk warga.
+              </p>
+            </div>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <button
+                onClick={() => setActiveTab('services')}
+                className="flex flex-col items-center justify-center p-5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-blue-50 hover:border-blue-300 group transition text-center"
+              >
+                <span className="text-2xl font-extrabold text-blue-600 group-hover:scale-110 transition">{services.length}</span>
+                <span className="text-xs font-bold text-slate-600 mt-1">Jenis Layanan</span>
+                <span className="text-[10px] text-slate-400 mt-0.5">Edit Syarat & Dokumen</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('news')}
+                className="flex flex-col items-center justify-center p-5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-blue-50 hover:border-blue-300 group transition text-center"
+              >
+                <span className="text-2xl font-extrabold text-blue-600 group-hover:scale-110 transition">{news.length}</span>
+                <span className="text-xs font-bold text-slate-600 mt-1">Berita & Info</span>
+                <span className="text-[10px] text-slate-400 mt-0.5">Tulis Pengumuman</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('faqs')}
+                className="flex flex-col items-center justify-center p-5 rounded-xl bg-slate-50 border border-slate-200 hover:bg-blue-50 hover:border-blue-300 group transition text-center"
+              >
+                <span className="text-2xl font-extrabold text-blue-600 group-hover:scale-110 transition">{faqs.length}</span>
+                <span className="text-xs font-bold text-slate-600 mt-1">FAQ</span>
+                <span className="text-[10px] text-slate-400 mt-0.5">Tanya Jawab Warga</span>
+              </button>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl flex items-center justify-between">
+              <div>
+                <h4 className="text-xs font-bold text-slate-700">Profil & Kontak Kecamatan</h4>
+                <p className="text-[10px] text-slate-400 mt-0.5">Kelola nomor telepon instansi, alamat, dan pejabat Camat.</p>
+              </div>
+              <button
+                onClick={() => setActiveTab('contact')}
+                className="text-xs font-bold text-blue-600 hover:text-blue-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:shadow-sm transition"
+              >
+                Atur Profil
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Quick Stats & District Profile Summary */}
         <div className="space-y-6">

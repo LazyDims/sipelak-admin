@@ -6,12 +6,14 @@ interface ServicesTabProps {
   services: ServiceItem[];
   handleOpenServiceModal: (service?: ServiceItem) => void;
   handleDeleteService: (id: string) => void;
+  readOnly?: boolean;
 }
 
 export const ServicesTab: React.FC<ServicesTabProps> = ({
   services,
   handleOpenServiceModal,
   handleDeleteService,
+  readOnly = false,
 }) => {
   return (
     <div className="space-y-6 animate-fade-in">
@@ -23,13 +25,15 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             Kelola jenis layanan administrasi kecamatan dan syarat dokumen pengajuannya.
           </p>
         </div>
-        <button
-          onClick={() => handleOpenServiceModal()}
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition"
-        >
-          <Plus size={16} />
-          Tambah Layanan
-        </button>
+        {!readOnly && (
+          <button
+            onClick={() => handleOpenServiceModal()}
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white shadow-md shadow-blue-500/20 hover:bg-blue-700 transition"
+          >
+            <Plus size={16} />
+            Tambah Layanan
+          </button>
+        )}
       </div>
 
       {/* Services Grid */}
@@ -63,21 +67,23 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 border-t border-slate-100 pt-4 mt-auto">
-              <button
-                onClick={() => handleOpenServiceModal(s)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
-              >
-                <Edit3 size={13} />
-                Ubah
-              </button>
-              <button
-                onClick={() => handleDeleteService(s.id)}
-                className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600 transition"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
+            {!readOnly && (
+              <div className="flex items-center gap-3 border-t border-slate-100 pt-4 mt-auto">
+                <button
+                  onClick={() => handleOpenServiceModal(s)}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                >
+                  <Edit3 size={13} />
+                  Ubah
+                </button>
+                <button
+                  onClick={() => handleDeleteService(s.id)}
+                  className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600 transition"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            )}
           </div>
         ))}
       </div>

@@ -73,27 +73,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
           Dashboard Ringkasan
         </button>
 
-        <button
-          onClick={() => {
-            setActiveTab('pengajuan');
-            setSidebarOpen(false);
-          }}
-          className={`flex w-full items-center justify-between rounded-lg px-4 py-2.5 text-sm font-medium transition duration-200 ${
-            activeTab === 'pengajuan'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/15'
-              : 'hover:bg-slate-800 hover:text-white'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <ClipboardList size={18} />
-            Manajemen Pengajuan
-          </div>
-          {pendingCount > 0 && (
-            <span className="flex h-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-slate-900 ring-2 ring-slate-900">
-              {pendingCount}
-            </span>
-          )}
-        </button>
+        {adminUser.role !== 'Petugas Pelayanan' && (
+          <button
+            onClick={() => {
+              setActiveTab('pengajuan');
+              setSidebarOpen(false);
+            }}
+            className={`flex w-full items-center justify-between rounded-lg px-4 py-2.5 text-sm font-medium transition duration-200 ${
+              activeTab === 'pengajuan'
+                ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/15'
+                : 'hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <ClipboardList size={18} />
+              Manajemen Pengajuan
+            </div>
+            {pendingCount > 0 && (
+              <span className="flex h-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[10px] font-bold text-slate-900 ring-2 ring-slate-900">
+                {pendingCount}
+              </span>
+            )}
+          </button>
+        )}
 
         <button
           onClick={() => {

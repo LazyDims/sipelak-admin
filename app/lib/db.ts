@@ -336,6 +336,24 @@ const DEFAULT_DB: DatabaseSchema = {
       role: 'Super Admin',
       password: 'admin123',
       created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+    },
+    {
+      id: 'admin-2',
+      email: 'verifikator@sipelak.go.id',
+      username: 'verifikator',
+      nama: 'Petugas Verifikasi',
+      role: 'Verifikator',
+      password: 'verifikator123',
+      created_at: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString()
+    },
+    {
+      id: 'admin-3',
+      email: 'pelayanan@sipelak.go.id',
+      username: 'pelayanan',
+      nama: 'Petugas Pelayanan',
+      role: 'Petugas Pelayanan',
+      password: 'pelayanan123',
+      created_at: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString()
     }
   ],
   statistik: [
